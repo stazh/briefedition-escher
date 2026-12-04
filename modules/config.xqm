@@ -308,12 +308,28 @@ declare variable $config:data-root :=$config:app-root || "/data";
 declare variable $config:data-default := $config:data-root || "/briefe";
 
 (:~
+ : XPath expressions a client may pass in the xpath parameter of the /api/parts
+ : endpoint (e.g. via the xpath attribute of pb-view). Any other expression is
+ : rejected, except /id('...'), which is always allowed. Add the expressions
+ : used by your own templates here.
+ :)
+declare variable $config:allowed-xpath := (
+    "//teiHeader",
+    "//text",
+    "//teiHeader/fileDesc/titleStmt/title"
+);
+
+(:~
  : A sequence of root elements which should be excluded from the list of
  : documents displayed in the browsing view.
  :)
 declare variable $config:data-exclude :=
     doc($config:data-root || "/taxonomy.xml")/tei:TEI
 ;
+
+
+declare variable $config:odd-media := ("web", "print");
+
 
 (:~
  : The main ODD to be used by default
@@ -490,17 +506,44 @@ declare function config:document-type($div as element()) {
             "jats"
 };
 
+(:~
+ : Collections from which documents may be loaded via config:get-document. Documents
+ : outside these collections are never returned, even if addressed by an absolute path.
+ : Extend this list if your app needs to display documents stored elsewhere.
+ :)
+declare variable $config:document-roots := distinct-values((
+    $config:data-root, $config:data-default
+));
+
+(:~
+ : Filter the given documents, keeping only those stored below one of $config:document-roots.
+ :)
+declare function config:in-document-roots($docs as node()*) as node()* {
+    for $doc in $docs
+    let $uri := document-uri(root($doc))
+    where some $root in $config:document-roots satisfies
+        starts-with($uri, replace($root, "/+$", "") || "/")
+    return
+        $doc
+};
+
 declare function config:get-document($idOrName as xs:string) {
-    if (starts-with($idOrName, 'briefe/')) then
-        let $id := replace($idOrName, "^briefe/B(.*)$", "K_$1")
-        return
-            collection($config:data-root || "/briefe")/id($id)
-    else if ($config:address-by-id) then
-        root(collection($config:data-root)/id($idOrName))
-    else if (starts-with($idOrName, '/')) then
-        doc(xmldb:encode-uri($idOrName))
+    (: reject relative path segments to prevent escaping the document roots :)
+    if (tokenize($idOrName, "/") = "..") then
+        ()
     else
-        doc(xmldb:encode-uri($config:data-root || "/" || $idOrName))
+        config:in-document-roots(
+            if (starts-with($idOrName, 'briefe/')) then
+                let $id := replace($idOrName, "^briefe/B(.*)$", "K_$1")
+                return
+                    collection($config:data-root || "/briefe")/id($id)
+            else if ($config:address-by-id) then
+                root(collection($config:data-root)/id($idOrName))
+            else if (starts-with($idOrName, '/')) then
+                doc(xmldb:encode-uri($idOrName))
+            else
+                doc(xmldb:encode-uri($config:data-root || "/" || $idOrName))
+        )
 };
 
 (:~
