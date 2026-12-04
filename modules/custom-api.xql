@@ -177,7 +177,9 @@ declare function api:view-person($request as map(*)) {
             let $template := doc($config:app-root || "/templates/pages/person.html")
             let $model := map { 
                 "doc": $config:data-root || "/people/people.xml",
-                "xpath": '//tei:listPerson/tei:person[@n = "' || $name || '"]',
+                (: resolved via the /id('...') exception of dapi:apply-xpath; the xml:id
+                 : comes from the document, so no request input reaches the evaluated xpath :)
+                "xpath": "/id('" || $person/@xml:id || "')",
                 "label": $label,
                 "key": $name,
                 "template": "person.html",
