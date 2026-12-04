@@ -315,6 +315,10 @@ declare variable $config:data-exclude :=
     doc($config:data-root || "/taxonomy.xml")/tei:TEI
 ;
 
+
+declare variable $config:odd-media := ("web");
+
+
 (:~
  : The main ODD to be used by default
  :)
