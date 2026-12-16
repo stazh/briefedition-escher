@@ -91,7 +91,7 @@
                             <pb-link id="next" emit="nav">Nächster Brief <iron-icon icon="icons:chevron-right"></iron-icon></pb-link>
                         </header>
                         <header class="timeline-nav">
-                            <pb-timeline url="api/timeline/B${id}" scopes='["D", "M", "Y", "5Y", "10Y"]' auto="auto" emit="timeline" data-template="pages:parse-params"></pb-timeline>
+                            <pb-timeline url="${app}/api/timeline/B${id}" scopes='["D", "M", "Y", "5Y", "10Y"]' auto="auto" emit="timeline" data-template="pages:parse-params"></pb-timeline>
                         </header>
                         <pb-view id="register" src="document1" subscribe="transcription" emit="register" view="single" on-update="on-update">
                             <pb-param name="header" value="context"/>

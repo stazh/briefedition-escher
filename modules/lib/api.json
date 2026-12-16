@@ -367,7 +367,7 @@
 				"tags": ["collection"],
 				"operationId": "capi:upload",
 				"x-constraints": {
-					"group": "tei"
+					"groups": ["tei"]
 				},
 				"requestBody": {
 					"content": {
@@ -459,7 +459,7 @@
 				"tags": ["collection"],
 				"operationId": "capi:upload",
 				"x-constraints": {
-					"group": "tei"
+					"groups": ["tei"]
 				},
 				"parameters": [
 					{
@@ -609,7 +609,7 @@
 				"tags": ["documents"],
 				"operationId": "dapi:delete",
 				"x-constraints": {
-					"group": "tei"
+					"groups": ["tei"]
 				},
 				"parameters": [
 					{
@@ -1201,7 +1201,7 @@
 				"tags": ["odd"],
 				"operationId": "oapi:delete-odd",
 				"x-constraints": {
-					"group": "tei"
+					"groups": ["tei"]
 				},
 				"parameters": [
 					{
@@ -1230,7 +1230,7 @@
 				"tags": ["odd"],
 				"operationId": "oapi:create-odd",
 				"x-constraints": {
-					"group": "tei"
+					"groups": ["tei"]
 				},
 				"parameters": [
 					{
@@ -1285,7 +1285,7 @@
 				"tags": ["odd"],
 				"operationId": "oapi:save-odd",
 				"x-constraints": {
-					"group": "tei"
+					"groups": ["tei"]
 				},
 				"parameters": [
 					{
@@ -1412,7 +1412,7 @@
 				"operationId": "oapi:recompile",
 				"tags": ["odd"],
 				"x-constraints": {
-					"group": "tei"
+					"groups": ["tei"]
 				},
 				"parameters": [
 					{
@@ -1749,38 +1749,44 @@
 				"summary": "Login the user",
 				"description": "Login the given user",
 				"tags": ["user"],
-				"operationId": "rutil:login",
-				"parameters": [
-					{
-						"name": "user",
-						"in": "query",
-						"description": "Name of the user",
-						"schema": {
-							"type": "string",
-							"example": "tei",
-							"nullable": true
-						}
-					},
-					{
-						"name": "password",
-						"in": "query",
-						"schema": {
-							"type": "string",
-							"format": "password",
-							"example": "simple",
-							"nullable": true
-						}
-					},
-					{
-						"name": "logout",
-						"in": "query",
-						"description": "Set to some value to log out the current user",
-						"schema": {
-							"type": "string",
-							"nullable": true
-						}
-					}
-				],
+				"operationId": "auth:login",
+				"requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "nullable": true,
+                                "properties": {
+                                    "user": {
+                                        "description": "Name of the user",
+                                        "type": "string"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "format": "password"
+                                    }
+                                }
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "type": "object",
+                                "nullable": true,
+                                "properties": {
+                                    "user": {
+                                        "description": "Name of the user",
+                                        "type": "string"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "format": "password"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
 				"responses": {
 					"200": {
 						"description": "OK",
@@ -1800,6 +1806,9 @@
 										},
 										"dba": {
 											"type": "boolean"
+										},
+										"domain": {
+											"type": "string"
 										}
 									}
 								}
@@ -2071,7 +2080,7 @@
 				"tags": ["dts"],
 				"operationId": "dts:import",
 				"x-constraints": {
-					"group": "tei"
+					"groups": ["tei"]
 				},
 				"parameters": [
 					{
@@ -2214,7 +2223,7 @@
 				"tags": ["annotations"],
 				"operationId": "anno:save",
 				"x-constraints": {
-					"group": "tei"
+					"groups": ["tei"]
 				},
 				"requestBody": {
 					"description": "An array of annotations to be applied",
